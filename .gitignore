@@ -42,3 +42,13 @@ backup-*.sql
 restore-*.sql
 *.decrypted.sql
 !backend/backup-test-fixture.sql
+
+# Claves privadas y configuraciones sensibles adicionales.
+*.key
+*.pem
+*.p12
+*.pfx
+*.private.json
+*.credentials.json
+secrets/
+.secrets/

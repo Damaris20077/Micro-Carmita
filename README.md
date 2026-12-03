@@ -1,5 +1,7 @@
 # Micro Carmita
 
+Para probar la **distribución V2 en Windows con Docker Desktop**, sin instalar Node.js ni MySQL, siga [README-V2-DEMO.md](README-V2-DEMO.md). Esta distribución se mantiene en `desarrollo-jose-V2` y usa exclusivamente datos ficticios en una base aislada.
+
 Sistema de gestión con interfaz HTML, CSS y JavaScript, backend Node.js/Express y persistencia MySQL. Los 38 requisitos funcionales están implementados; las verificaciones pendientes de aceptación se distinguen más abajo. El despliegue en la nube, incluidos Render y TiDB, está pospuesto.
 
 ## Arquitectura y almacenamiento

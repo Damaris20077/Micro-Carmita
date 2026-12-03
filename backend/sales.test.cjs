@@ -202,6 +202,8 @@ test('repositorio utiliza FOR UPDATE y rollback en una conexión, con parámetro
 });
 test('Express real verifica sesión, CSRF, roles y abonos sobre servicio transaccional aislado',async t=>{
     const f=preparar(), token=randomBytes(32).toString('hex');let actor=f.vendedor;
+    // Estas rutas usan el reloj real; el escenario no depende de caducidad.
+    f.db.lotes.forEach(l => { l.caducidad = null; });
     const auth={async findSession(){return actor},async touchSession(){}};
     const server=crearApp({repository:auth,salesRepository:f.repo}).listen(0,'127.0.0.1');t.after(()=>new Promise(resolve=>server.close(resolve)));await once(server,'listening');
     const base=`http://127.0.0.1:${server.address().port}/api`;
@@ -264,6 +266,7 @@ test('abonos cero, negativos, fraccionarios de centavo o no numéricos se rechaz
 
 test('HTTP Vendedor registra venta y abono y consulta saldos con servicios reales y repositorio simulado', async t => {
     const f = preparar(), token = randomBytes(32).toString('hex');
+    f.db.lotes.forEach(l => { l.caducidad = null; });
     const origin = 'http://micro.example';
     const server = crearApp({ repository: {
         async findSession(hash) { return hash.equals(digest(token)) ? f.vendedor : undefined; }, async touchSession() {}

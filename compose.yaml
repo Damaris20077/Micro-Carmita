@@ -1,0 +1,55 @@
+name: micro-carmita-v2-demo
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DEMO_ROOT_PASSWORD:?Use the startup script}
+      MYSQL_DATABASE: micro_carmita_demo
+      MYSQL_USER: micro_app
+      MYSQL_PASSWORD: ${DEMO_DB_PASSWORD:?Use the startup script}
+    volumes:
+      - mysql_demo_data:/var/lib/mysql
+      - ./backend/migrations/001_auth.sql:/docker-entrypoint-initdb.d/001_auth.sql:ro
+      - ./backend/migrations/002_catalogo_inventario.sql:/docker-entrypoint-initdb.d/002_catalogo_inventario.sql:ro
+      - ./backend/migrations/003_pedidos_recepciones.sql:/docker-entrypoint-initdb.d/003_pedidos_recepciones.sql:ro
+      - ./backend/migrations/004_ventas_cobros.sql:/docker-entrypoint-initdb.d/004_ventas_cobros.sql:ro
+      - ./backend/migrations/005_finanzas.sql:/docker-entrypoint-initdb.d/005_finanzas.sql:ro
+      - ./scripts/docker/006-permisos.sql:/docker-entrypoint-initdb.d/006-permisos.sql:ro
+      - ./scripts/docker/007-listo.sh:/docker-entrypoint-initdb.d/007-listo.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /var/lib/mysql/.micro-carmita-demo-lista && MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u micro_app -D micro_carmita_demo -Nse 'SELECT COUNT(*) FROM schema_migrations' | grep -qx 5"]
+      interval: 8s
+      timeout: 5s
+      retries: 35
+      start_period: 45s
+    networks: [internal]
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      APP_ORIGIN: http://127.0.0.1:3000
+      ALLOW_DEV_SUPERUSER: "false"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: micro_app
+      DB_PASSWORD: ${DEMO_DB_PASSWORD:?Use the startup script}
+      DB_NAME: micro_carmita_demo
+    healthcheck:
+      test: ["CMD", "node", "backend/demo-status.js", "--health"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+      start_period: 15s
+    networks: [internal]
+networks:
+  internal:
+volumes:
+  mysql_demo_data:
